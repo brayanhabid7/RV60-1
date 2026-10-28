@@ -27,7 +27,12 @@ jobs:
           npm install -D @capacitor/cli @capacitor/android
           npx cap init RV60 com.bhf.rv60 --web-dir=dist
           npx cap add android
-          npx cap sync android
+
+      - name: Generate app icons
+        run: npx @capacitor/assets generate --android
+
+      - name: Sync Capacitor
+        run: npx cap sync android
 
       - uses: actions/setup-java@v4
         with:
