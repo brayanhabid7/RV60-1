@@ -25,7 +25,7 @@ jobs:
         run: |
           npm install @capacitor/core
           npm install -D @capacitor/cli @capacitor/android
-          npx cap init MiApp com.bhf.rv60 --web-dir=dist
+          npx cap init RV60 com.bhf.rv60 --web-dir=dist
           npx cap add android
           npx cap sync android
 
