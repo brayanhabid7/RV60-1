@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="50%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="50%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+    <linearGradient id="paper" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="50%" stop-color="#f1f5f9" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000" flood-opacity="0.4" />
+    </filter>
+  </defs>
+
+  <!-- Background rounded canvas -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+
+  <!-- Inner subtle border -->
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="none" stroke="#334155" stroke-width="2" stroke-opacity="0.5" />
+
+  <!-- Open Bible Graphic -->
+  <g filter="url(#shadow)" transform="translate(0, 8)">
+    <!-- Book Spine / Shadow Center -->
+    <path d="M256 160 L256 368" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" />
+
+    <!-- Left Page -->
+    <path d="M256 160 C210 144 140 144 96 156 L96 352 C140 340 210 340 256 358 Z" fill="url(#paper)" stroke="#e2e8f0" stroke-width="2" />
+
+    <!-- Right Page -->
+    <path d="M256 160 C302 144 372 144 416 156 L416 352 C372 340 302 340 256 358 Z" fill="url(#paper)" stroke="#e2e8f0" stroke-width="2" />
+
+    <!-- Subtle Page Lines Left -->
+    <line x1="124" y1="192" x2="228" y2="192" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-opacity="0.6" />
+    <line x1="124" y1="220" x2="228" y2="220" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-opacity="0.6" />
+    <line x1="124" y1="248" x2="228" y2="248" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-opacity="0.6" />
+    <line x1="124" y1="276" x2="204" y2="276" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-opacity="0.6" />
+    <line x1="124" y1="304" x2="228" y2="304" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-opacity="0.6" />
+
+    <!-- Subtle Page Lines Right -->
+    <line x1="284" y1="192" x2="388" y2="192" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-opacity="0.6" />
+    <line x1="284" y1="220" x2="388" y2="220" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-opacity="0.6" />
+    <line x1="284" y1="248" x2="388" y2="248" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-opacity="0.6" />
+    <line x1="284" y1="276" x2="364" y2="276" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-opacity="0.6" />
+    <line x1="284" y1="304" x2="388" y2="304" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-opacity="0.6" />
+
+    <!-- Golden Holy Cross Ribbon Center -->
+    <path d="M256 120 L256 392" stroke="url(#gold)" stroke-width="8" stroke-linecap="round" />
+    <path d="M228 170 L284 170" stroke="url(#gold)" stroke-width="8" stroke-linecap="round" />
+
+    <!-- Ribbon Tail -->
+    <polygon points="252,388 256,380 260,388 256,420" fill="url(#gold)" />
+  </g>
+
+  <!-- Typography RVR60 -->
+  <text x="256" y="456" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="800" letter-spacing="4" fill="url(#gold)" text-anchor="middle">RVR 1960</text>
+</svg>

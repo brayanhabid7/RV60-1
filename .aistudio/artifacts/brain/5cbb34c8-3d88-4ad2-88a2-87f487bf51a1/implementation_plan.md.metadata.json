@@ -1,0 +1,6 @@
+{
+  "summary":  "Plan de implementación para la aplicación Santa Biblia Reina-Valera 1960 (RVR60) con lector minimalista sans-serif, menú lateral desplegable, persistencia local de favoritos e historial con exportación/importación JSON, búsqueda avanzada de versículos y modo nocturno/temas de lectura.",
+  "updatedAt":  "2026-10-28T03:28:59.182919344Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

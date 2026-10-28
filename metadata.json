@@ -1,0 +1,6 @@
+{
+  "name": "Santa Biblia Reina-Valera 1960",
+  "description": "Lector bíblico minimalista de la versión Reina-Valera 1960 con menú lateral, versículos favoritos en base de datos local, búsqueda avanzada y modo nocturno.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
