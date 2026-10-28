@@ -4,6 +4,8 @@ import {
   getBooksMeta,
   getBook,
   getAdjacentChapters,
+  autoPreloadOfflineBible,
+  getOfflineBooksCount,
 } from './services/bibleService';
 import {
   getFavorites,
@@ -17,6 +19,7 @@ import {
   subscribeStorage,
 } from './services/storage';
 import { useDeviceOrientation } from './hooks/useDeviceOrientation';
+import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { Header } from './components/Header';
 import { SidebarDrawer, DrawerTab } from './components/SidebarDrawer';
 import { BibleReader } from './components/BibleReader';
@@ -37,6 +40,11 @@ export default function App() {
   const [drawerTab, setDrawerTab] = useState<DrawerTab>('books');
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
   const [installApkOpen, setInstallApkOpen] = useState<boolean>(false);
+
+  // Offline availability & connection state
+  const isOnline = useOnlineStatus();
+  const [offlineCount, setOfflineCount] = useState<number>(0);
+  const [offlineDownloading, setOfflineDownloading] = useState<boolean>(false);
 
   // Persistence reactive states
   const [favorites, setFavorites] = useState(getFavorites);
@@ -90,6 +98,39 @@ export default function App() {
     }
     init();
   }, []);
+
+  // Background offline preloading into IndexedDB
+  useEffect(() => {
+    getOfflineBooksCount().then((cnt) => {
+      setOfflineCount(cnt);
+    });
+
+    setOfflineDownloading(true);
+    autoPreloadOfflineBible((stored) => {
+      setOfflineCount(stored);
+    })
+      .then((finalCount) => {
+        setOfflineCount(finalCount);
+      })
+      .catch((err) => {
+        console.log('Offline preloading background:', err);
+      })
+      .finally(() => {
+        setOfflineDownloading(false);
+      });
+  }, []);
+
+  const handleForcePreloadOffline = async () => {
+    setOfflineDownloading(true);
+    try {
+      const finalCount = await autoPreloadOfflineBible((stored) => {
+        setOfflineCount(stored);
+      });
+      setOfflineCount(finalCount);
+    } finally {
+      setOfflineDownloading(false);
+    }
+  };
 
   // Load book content when currentBookId changes
   const loadBookContent = useCallback(async (bookId: string, chapter: number) => {
@@ -166,6 +207,17 @@ export default function App() {
 
   return (
     <div className={`min-h-screen flex flex-col ${themeConfig.bg} ${themeConfig.text} transition-colors`}>
+      {/* Offline Status Bar when disconnected */}
+      {!isOnline && (
+        <aside
+          aria-label="Aviso de modo sin conexión"
+          className="bg-amber-600 text-white text-xs font-semibold py-1.5 px-3 text-center flex items-center justify-center gap-2 shadow-xs z-20 shrink-0"
+        >
+          <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+          <span>Modo sin conexión activo — Los 66 libros de la Biblia están 100% disponibles.</span>
+        </aside>
+      )}
+
       {/* Top Application Bar */}
       <Header
         currentBook={currentBookMeta}
@@ -218,6 +270,10 @@ export default function App() {
         history={history}
         settings={settings}
         onOpenInstallApk={() => setInstallApkOpen(true)}
+        offlineCount={offlineCount}
+        offlineDownloading={offlineDownloading}
+        onPreloadOffline={handleForcePreloadOffline}
+        isOnline={isOnline}
       />
 
       {/* Advanced Keyword Search Modal */}

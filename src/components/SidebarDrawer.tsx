@@ -46,6 +46,10 @@ interface SidebarDrawerProps {
   history: ReadingHistoryItem[];
   settings: ReadingSettings;
   onOpenInstallApk: () => void;
+  offlineCount: number;
+  offlineDownloading: boolean;
+  onPreloadOffline: () => void;
+  isOnline: boolean;
 }
 
 export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
@@ -62,6 +66,10 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
   history,
   settings,
   onOpenInstallApk,
+  offlineCount,
+  offlineDownloading,
+  onPreloadOffline,
+  isOnline,
 }) => {
   const [bookFilter, setBookFilter] = useState('');
   const [testamentFilter, setTestamentFilter] = useState<'ALL' | Testament>('ALL');
@@ -505,9 +513,63 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
             <div>
               <h3 className="font-bold text-sm mb-1">Base de Datos Local</h3>
               <p className="text-xs opacity-65 leading-relaxed">
-                Tus versículos favoritos e historial se almacenan de forma segura directamente en
-                tu navegador (sin depender de servidores externos).
+                Tus versículos favoritos, historial y la biblioteca bíblica completa se almacenan
+                localmente en tu dispositivo para funcionar sin internet.
               </p>
+            </div>
+
+            {/* Offline Storage Status Card */}
+            <div className={`p-4 rounded-xl border border-inherit ${themeConfig.surface}`}>
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2 font-bold text-xs">
+                  <HardDrive className="w-4 h-4 text-emerald-500" />
+                  <span>Biblioteca Bíblica Offline</span>
+                </div>
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold">
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      isOnline ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'
+                    }`}
+                  />
+                  <span className="opacity-75">{isOnline ? 'En línea' : 'Sin conexión'}</span>
+                </div>
+              </div>
+
+              {/* Progress and status */}
+              <div className="space-y-1.5 mb-3">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="opacity-80">Libros guardados en dispositivo:</span>
+                  <span className="font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                    {offlineCount} / 66
+                  </span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                  <div
+                    className="h-full bg-emerald-500 transition-all duration-300 rounded-full"
+                    style={{ width: `${Math.min(100, Math.round((offlineCount / 66) * 100))}%` }}
+                  />
+                </div>
+                <p className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">
+                  {offlineCount >= 66
+                    ? '✓ Los 66 libros están 100% disponibles sin conexión a internet.'
+                    : `Descargando libros al dispositivo (${Math.round((offlineCount / 66) * 100)}%)...`}
+                </p>
+              </div>
+
+              {offlineCount < 66 && (
+                <button
+                  onClick={onPreloadOffline}
+                  disabled={offlineDownloading}
+                  className="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>
+                    {offlineDownloading
+                      ? 'Descargando libros offline...'
+                      : 'Descargar todos los libros offline'}
+                  </span>
+                </button>
+              )}
             </div>
 
             {/* Status alerts */}

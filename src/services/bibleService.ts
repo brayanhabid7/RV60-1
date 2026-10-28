@@ -1,7 +1,16 @@
 import { BookData, BookMeta, SearchResult, SearchScope, Testament } from '../types/bible';
+import { STATIC_BOOKS_META } from '../data/booksMeta';
+import {
+  getBookOffline,
+  saveBookOffline,
+  getFullBibleOffline,
+  saveFullBibleOffline,
+  ensureFullOfflineBible,
+  getOfflineBooksCount,
+} from './offlineStorage';
 
 // In-memory cache
-let booksMetaCache: BookMeta[] | null = null;
+let booksMetaCache: BookMeta[] = STATIC_BOOKS_META;
 const loadedBooksCache = new Map<string, BookData>();
 let fullBibleCache: Record<string, BookData> | null = null;
 let isFullBibleLoading = false;
@@ -17,48 +26,82 @@ export function normalizeSearchTerm(str: string): string {
 
 /**
  * Fetch list of all 66 books with metadata
+ * Always available synchronously from static data, with optional network refresh
  */
 export async function getBooksMeta(): Promise<BookMeta[]> {
-  if (booksMetaCache) return booksMetaCache;
+  if (booksMetaCache && booksMetaCache.length === 66) return booksMetaCache;
 
   try {
     const res = await fetch('/data/books-meta.json');
-    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
-    const data: BookMeta[] = await res.json();
-    booksMetaCache = data;
-    return data;
-  } catch (err) {
-    console.error('Failed to load books metadata:', err);
-    throw err;
+    if (res.ok) {
+      const data: BookMeta[] = await res.json();
+      booksMetaCache = data;
+      return data;
+    }
+  } catch {
+    // Network offline: static fallback is already loaded
   }
+
+  booksMetaCache = STATIC_BOOKS_META;
+  return STATIC_BOOKS_META;
 }
 
 /**
  * Fetch a single book's content (chapters and verses)
+ * Checks: 1. Memory -> 2. IndexedDB -> 3. Network -> 4. Full Bible Offline fallback
  */
 export async function getBook(bookId: string): Promise<BookData> {
+  // 1. Check in-memory cache
   const cached = loadedBooksCache.get(bookId);
   if (cached) return cached;
 
+  // 2. Check IndexedDB offline storage
+  try {
+    const offlineBook = await getBookOffline(bookId);
+    if (offlineBook) {
+      loadedBooksCache.set(bookId, offlineBook);
+      return offlineBook;
+    }
+  } catch (err) {
+    console.warn('IndexedDB check failed:', err);
+  }
+
+  // 3. Fetch from network
   try {
     const res = await fetch(`/data/books/${bookId}.json`);
-    if (!res.ok) throw new Error(`HTTP error ${res.status} for book ${bookId}`);
-    const data: BookData = await res.json();
-    loadedBooksCache.set(bookId, data);
-    return data;
-  } catch (err) {
-    console.error(`Failed to load book ${bookId}:`, err);
-    throw err;
+    if (res.ok) {
+      const data: BookData = await res.json();
+      loadedBooksCache.set(bookId, data);
+      // Save in background to IndexedDB
+      saveBookOffline(data).catch(() => {});
+      return data;
+    }
+  } catch (netErr) {
+    console.log(`Network fetch failed for book ${bookId}, checking full offline bible...`, netErr);
   }
+
+  // 4. Fallback: check full offline bible
+  try {
+    const full = await getFullBibleOffline();
+    if (full && full[bookId]) {
+      const bookData = full[bookId];
+      loadedBooksCache.set(bookId, bookData);
+      return bookData;
+    }
+  } catch {
+    // ignore
+  }
+
+  throw new Error(`No se pudo cargar el libro ${bookId} ni desde la red ni desde la memoria offline.`);
 }
 
 /**
  * Lazily load full Bible for fast global searching
+ * Checks: 1. Memory -> 2. IndexedDB -> 3. Network
  */
 export async function loadFullBible(): Promise<Record<string, BookData>> {
   if (fullBibleCache) return fullBibleCache;
   if (isFullBibleLoading) {
-    // Wait until resolved
     while (isFullBibleLoading) {
       await new Promise((r) => setTimeout(r, 100));
     }
@@ -67,19 +110,45 @@ export async function loadFullBible(): Promise<Record<string, BookData>> {
 
   isFullBibleLoading = true;
   try {
+    // Check IndexedDB first
+    const offlineFull = await getFullBibleOffline();
+    if (offlineFull) {
+      fullBibleCache = offlineFull;
+      Object.keys(offlineFull).forEach((id) => {
+        loadedBooksCache.set(id, offlineFull[id]);
+      });
+      return offlineFull;
+    }
+
+    // Otherwise fetch network
     const res = await fetch('/data/bible-full.json');
-    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
-    const data = await res.json();
-    fullBibleCache = data;
-    // Populate individual cache too
-    Object.keys(data).forEach((id) => {
-      loadedBooksCache.set(id, data[id]);
-    });
-    return data;
+    if (res.ok) {
+      const data = await res.json();
+      fullBibleCache = data;
+      Object.keys(data).forEach((id) => {
+        loadedBooksCache.set(id, data[id]);
+      });
+      // Save to IndexedDB
+      saveFullBibleOffline(data).catch(() => {});
+      return data;
+    }
+
+    throw new Error('No se pudo cargar el texto completo de la Biblia.');
   } finally {
     isFullBibleLoading = false;
   }
 }
+
+/**
+ * Background auto-download to guarantee 100% offline availability
+ */
+export async function autoPreloadOfflineBible(
+  onProgress?: (stored: number, total: number) => void
+): Promise<number> {
+  return ensureFullOfflineBible(onProgress);
+}
+
+export { getOfflineBooksCount };
 
 /**
  * Advanced keyword search with testament/book filters
@@ -100,7 +169,6 @@ export async function searchBible(
 
   const full = await loadFullBible();
   const metaList = await getBooksMeta();
-  const metaMap = new Map(metaList.map((m) => [m.id, m]));
 
   const results: SearchResult[] = [];
   let totalCount = 0;
