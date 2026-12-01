@@ -4,7 +4,9 @@ import path from 'path';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig(() => {
+export default defineConfig({
+  base: '/RV60-1/',
+  // keep everything else that is already inside defineConfig untouched
   return {
     plugins: [
       react(),
