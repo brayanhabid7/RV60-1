@@ -5,10 +5,7 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  // keep everything else that is already inside defineConfig untouched
-  return {
     base: '/RV60-1/',
-    // ...keep the rest of the existing config (plugins, define, resolve, etc.) here
     plugins: [
       react(),
       tailwindcss(),
@@ -16,7 +13,7 @@ export default defineConfig({
         registerType: 'autoUpdate',
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
         manifest: {
-          id: '/',
+          id: '/RV60-1/',
           name: 'Santa Biblia Reina-Valera 1960',
           short_name: 'BibliaRVR60',
           description: 'Lector bíblico minimalista de la versión Reina-Valera 1960 con rotación horizontal/vertical, favoritos y búsqueda.',
@@ -26,7 +23,7 @@ export default defineConfig({
           orientation: 'any',
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: 'pwa-192x192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
@@ -106,4 +103,4 @@ export default defineConfig({
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
   };
-});
+};
