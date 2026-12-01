@@ -140,7 +140,7 @@ export async function ensureFullOfflineBible(
 
   // 2. Fetch full bible json if available
   try {
-    const res = await fetch('/data/bible-full.json');
+    const res = await fetch(`${import.meta.env.BASE_URL}data/bible-full.json`);
     if (res.ok) {
       const fullData = await res.json();
       await saveFullBibleOffline(fullData);
@@ -157,7 +157,7 @@ export async function ensureFullOfflineBible(
     const cached = await getBookOffline(meta.id);
     if (!cached) {
       try {
-        const res = await fetch(`/data/books/${meta.id}.json`);
+        const res = await fetch(`${import.meta.env.BASE_URL}data/books/${meta.id}.json`);
         if (res.ok) {
           const bookData = await res.json();
           await saveBookOffline(bookData);
