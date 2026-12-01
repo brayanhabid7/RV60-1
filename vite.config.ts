@@ -5,9 +5,10 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  base: '/RV60-1/',
   // keep everything else that is already inside defineConfig untouched
   return {
+    base: '/RV60-1/',
+    // ...keep the rest of the existing config (plugins, define, resolve, etc.) here
     plugins: [
       react(),
       tailwindcss(),
