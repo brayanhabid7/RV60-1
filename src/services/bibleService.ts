@@ -32,7 +32,7 @@ export async function getBooksMeta(): Promise<BookMeta[]> {
   if (booksMetaCache && booksMetaCache.length === 66) return booksMetaCache;
 
   try {
-    const res = await fetch('/data/books-meta.json');
+    const res = await fetch(`${import.meta.env.BASE_URL}data/books-meta.json`);
     if (res.ok) {
       const data: BookMeta[] = await res.json();
       booksMetaCache = data;
@@ -68,7 +68,7 @@ export async function getBook(bookId: string): Promise<BookData> {
 
   // 3. Fetch from network
   try {
-    const res = await fetch(`/data/books/${bookId}.json`);
+    const res = await fetch(`${import.meta.env.BASE_URL}data/books/${bookId}.json`);
     if (res.ok) {
       const data: BookData = await res.json();
       loadedBooksCache.set(bookId, data);
@@ -121,7 +121,7 @@ export async function loadFullBible(): Promise<Record<string, BookData>> {
     }
 
     // Otherwise fetch network
-    const res = await fetch('/data/bible-full.json');
+    const res = await fetch(`${import.meta.env.BASE_URL}data/bible-full.json`);
     if (res.ok) {
       const data = await res.json();
       fullBibleCache = data;
